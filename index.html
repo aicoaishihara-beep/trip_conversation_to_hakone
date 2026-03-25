@@ -1,22 +1,19 @@
-<!DOCTYPE html>
+<!DOCTYPE html> 
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 
-<!-- スマホ対応 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>箱根旅行 会話教材</title>
 
 <style>
-/* ===== 全体背景（PC用） ===== */
 body {
   margin: 0;
   background: #f1f3f2;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-/* ===== スマホ画面枠 ===== */
 .app {
   max-width: 420px;
   margin: 0 auto;
@@ -27,22 +24,18 @@ body {
   box-shadow: 0 0 12px rgba(0,0,0,0.2);
 }
 
-/* ===== ヘッダー ===== */
 header {
   background: #01550197;
   color: white;
   text-align: center;
   padding: 12px;
-  font-size: 16px;
 }
 
-/* ===== コントロール ===== */
 #controls {
   display: flex;
   justify-content: space-around;
   background: #466d5e;
   padding: 6px;
-  border-bottom: 1px solid #ccc;
 }
 
 button {
@@ -50,133 +43,81 @@ button {
   padding: 6px 8px;
 }
 
-/* ===== チャット領域 ===== */
 #dialogueBox {
   flex: 1;
   overflow-y: auto;
   padding: 10px;
 }
 
-/* ===== 行 ===== */
-.line {
-  display: flex;
-  margin: 8px 0;
-}
-
-/* 左右配置 */
+.line { display: flex; margin: 8px 0; }
 .right{ justify-content: flex-start; }
 .left{ justify-content: flex-end; }
 
-/* ===== 吹き出し ===== */
 .bubble {
   max-width: 75%;
   padding: 10px;
   border-radius: 20px;
-  font-size: 15x;
-  line-height: 1.4;
-  word-wrap: break-word;
-  color: black;        /* ← 追加 */
-  font-weight: bold;   /* ← 追加 */
+  font-weight: bold;
 }
 
-/* 漢字ハイライト */
 .kanji {
   color: #ff3333;
-  font-weight: bold;
   font-size: 18px;
-}
-/* 左 */
-.left .bubble {
-  background: rgb(167, 213, 236);
-  border-top-left-radius: 10;
+  cursor: pointer;
 }
 
-/* 右（LINE風） */
-.right .bubble {
-  background: #cfcda9;
-  border-top-right-radius: 10;
-}
+.left .bubble { background: rgb(167, 213, 236); }
+.right .bubble { background: #cfcda9; }
 
-/* 言語 */
 .jp { display: inline; }
 .en, .cn { display: none; }
 
-/* 再生ボタン */
-.playBtn {
-  display: block;
-  margin-top: 5px;
-  font-size: 12px;
-}
-
-/* ===== スマホ時（全画面化） ===== */
-@media (max-width: 480px) {
-  .app {
-    max-width: 100%;
-    height: 100vh;
-    box-shadow: none;
-  }
-}
-/* ===== モーダル ===== */
 .modal {
   display: none;
   position: fixed;
   z-index: 999;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
   background: rgba(0,0,0,0.6);
-  /* ★追加（スクロール対応） */
   overflow-y: auto;
   padding: 20px 0;
-
   opacity: 0;
-  transition: opacity 0.3s ease;
-}
-  /* 表示時 */
-.modal.show {
-  display: block;
-  opacity: 1;
+  transition: 0.3s;
 }
 
-/* ===== モーダル内容 ===== */
+.modal.show { display: block; opacity: 1; }
+
 .modal-content {
   background: #fef9e7;
   margin: auto;
   padding: 20px;
   width: 90%;
   max-width: 360px;
-
   border-radius: 14px;
-  border: 3px solid #333;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-
-  /* ★重要 */
   max-height: 80vh;
   overflow-y: auto;
-
-  transform: translateY(20px);
-  opacity: 0;
-  transition: all 0.3s ease;
 }
 
-/* 表示時アニメ */
-.modal.show .modal-content {
-  transform: translateY(0);
-  opacity: 1;
+.close { float: right; cursor: pointer; }
+
+/* ★書き順エリア */
+.strokeBox {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
 }
 
-
-.close {
-  float: right;
-  font-size: 20px;
-  cursor: pointer;
+.strokeChar {
+  width: 80px;
+  height: 80px;
+  background: white;
+  border: 1px solid #ccc;
 }
 </style>
 </head>
 
 <body>
-
 <div class="app">
 
 <header>箱根旅行 会話教材</header>
@@ -185,19 +126,19 @@ button {
   <button onclick="showLang('jp')">日</button>
   <button onclick="showLang('en')">EN</button>
   <button onclick="showLang('cn')">中</button>
-  <button onclick="playAll()">▶</button>
 </div>
 
 <div id="dialogueBox"></div>
 
-<!-- データ -->
 <script src="dialogue.js"></script>
-<script src="kanjiDict.js"></script> <!-- ★追加 -->
+<script src="kanjiDict.js"></script>
+
+<!-- ★追加：書き順ライブラリ -->
+<script src="js/hanzi-writer.min.js"></script>
+
 <script>
 const box = document.getElementById("dialogueBox");
-
 let currentLang = "jp";
-
 
 /* ===== 描画 ===== */
 function renderDialogue() {
@@ -214,144 +155,150 @@ function renderDialogue() {
         <span class="jp">${highlightKanji(item.jp)}</span>
         <span class="en">${item.en}</span>
         <span class="cn">${item.cn}</span>
-        <button class="playBtn" onclick="playAudio('${item.id}','${item.role}')">🔊</button>
+        <!-- ★追加：音声ボタン -->
+    <div>
+      <button onclick="playAudio('${item.id}','${item.role}')">🔊</button>
+    </div>
       </div>
     `;
 
     box.appendChild(div);
   });
-
-  box.scrollTop = box.scrollHeight;
 }
+function playAudio(id, role) {
 
+  // ファイル名生成
+  const file = `audio/${id}_${role}_${currentLang}.mp3`;
+
+  const audio = new Audio(file);
+
+  audio.play().catch(err => {
+    console.log("音声再生エラー:", err);
+  });
+}
 /* ===== 言語切替 ===== */
 function showLang(lang) {
   currentLang = lang;
-
-  document.querySelectorAll('.jp, .en, .cn').forEach(el => {
-    el.style.display = 'none';
-  });
-
-  document.querySelectorAll('.' + lang).forEach(el => {
-    el.style.display = 'inline';
-  });
+  document.querySelectorAll('.jp,.en,.cn').forEach(el=>el.style.display='none');
+  document.querySelectorAll('.'+lang).forEach(el=>el.style.display='inline');
 }
 
-/* ===== 音声再生（idが数値対応版） */
-function playAudio(id, role) {
-    const file = `audio/${id}_${role}_${currentLang}.mp3`;
-    const audio = new Audio(file);
-  audio.play();
-}
-
-/* ===== 全再生 ===== */
-async function playAll() {
-  for (let item of dialogueData) {
-    await new Promise(resolve => {
-      const file = `audio/line${num}_${item.role}_${currentLang}.mp3`;
-      const audio = new Audio(file);
-      audio.onended = resolve;
-      audio.play();
-    });
-  }
-}
-
-/* 初期化 */
 renderDialogue();
 showLang('jp');
 
-/* ===== モーダル表示 ===== */
+/* ===== モーダル ===== */
 function showKanjiInfo(kanji) {
 
   const dataList = findKanjiData(kanji);
-
   let html = "";
 
-  if (dataList) {
+  /* ★書き順エリア追加 */
+  html += `<div class="strokeBox" id="strokeArea"></div>`;
 
+  if (dataList) {
     dataList.forEach(d => {
       html += `
-        <div style="margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid #ccc;">
-          
-          <div style="font-size:30px; font-weight:bold; margin-bottom:8px;">
-            <ruby>
-              ${d.word}
-              <rt style="font-size:14px; color:#555;">${d.Pron}</rt>
-            </ruby>
+        <div style="margin-bottom:12px;">
+          <div style="font-size:28px;">
+            ${d.word}（${d.Pron}）
           </div>
-
-          <div style="margin-bottom:6px;">
-            漢字の意味：${d.Mean}
-          </div>
-
-          <div style="padding:6px; background:#f0f0f0; border-radius:6px;">
-            例文：${d.Ex}
-          </div>
-
+          <div>意味：${d.Mean}</div>
+          <div style="background:#eee;padding:5px;">例：${d.Ex}</div>
         </div>
       `;
     });
-
-  } else {
-
-    html = `
-      <div style="font-size:28px; font-weight:bold;">
-        ${kanji}
-      </div>
-      <div>辞書にありません</div>
-    `;
   }
 
   document.getElementById("kanjiInfo").innerHTML = html;
 
   const modal = document.getElementById("kanjiModal");
   modal.style.display = "block";
+  setTimeout(()=>modal.classList.add("show"),10);
 
-  setTimeout(() => {
-    modal.classList.add("show");
-  }, 10);
+  /* ★書き順描画 */
+  drawStroke(kanji);
 }
 
-/* ===== 閉じる ===== */
-function closeModal() {
-  document.getElementById("kanjiModal").style.display = "none";
+/* ===== 書き順描画（2倍速） ===== */
+
+async function drawStroke(text) {
+
+  const area = document.getElementById("strokeArea");
+  area.innerHTML = "";
+
+  const writers = [];
+
+  // ① 先に全てのキャンバスを作る
+  [...text].forEach((char, i) => {
+    const id = "char" + i;
+
+    const div = document.createElement("div");
+    div.id = id;
+    div.className = "strokeChar";
+    area.appendChild(div);
+
+    const writer = HanziWriter.create(id, char, {
+      width: 80,
+      height: 80,
+      padding: 5,
+
+      // ★滑らか設定（前回の改善）
+      strokeAnimationSpeed: 1.3,
+      delayBetweenStrokes: 100,
+      strokeWidth: 3,
+      strokeColor: '#222',
+      radicalColor: '#168F16',
+      showOutline: true,
+      outlineColor: '#ddd'
+    });
+
+    writers.push(writer);
+  });
+
+  // ② 1文字ずつ順番に再生
+  for (let writer of writers) {
+    await new Promise(resolve => {
+      writer.animateCharacter({
+        onComplete: resolve   // ★これが核心
+      });
+    });
+
+    // 少し間を入れるとさらに自然
+    await new Promise(r => setTimeout(r, 200));
+  }
 }
 
-/* ===== 漢字クリック対応（既存関数を拡張） ===== */
+
+function closeModal(){
+  const modal = document.getElementById("kanjiModal");
+  modal.classList.remove("show");
+  setTimeout(()=>modal.style.display="none",300);
+}
+
+/* ===== 漢字クリック ===== */
 function highlightKanji(text) {
   return text.replace(/[\u4E00-\u9FFF]+/g, match => {
     return `<span class="kanji" onclick="showKanjiInfo('${match}')">${match}</span>`;
   });
 }
+
 function findKanjiData(word) {
-
-  let results = [];
-
-  // ① 完全一致
-  if (kanjiDict[word]) {
-    return [ { word: word, ...kanjiDict[word] } ];
+  if (kanjiDict[word]) return [{ word: word, ...kanjiDict[word] }];
+  let results=[];
+  for (let key in kanjiDict){
+    if (word.includes(key)) results.push({word:key,...kanjiDict[key]});
   }
-
-  // ② 部分一致（全部取得）
-  for (let key of Object.keys(kanjiDict)) {
-    if (word.includes(key)) {
-      results.push({ word: key, ...kanjiDict[key] });
-    }
-  }
-
-  return results.length ? results : null;
+  return results.length?results:null;
 }
 
-/* ===== 背景クリックで閉じる ===== */
-window.addEventListener("DOMContentLoaded", () => {
-  document.getElementById("kanjiModal").addEventListener("click", function(e) {
-    if (e.target === this) {
-      closeModal();
-    }
+/* 背景クリックで閉じる */
+window.addEventListener("DOMContentLoaded",()=>{
+  document.getElementById("kanjiModal").addEventListener("click",function(e){
+    if(e.target===this) closeModal();
   });
 });
-
 </script>
+
 <!-- モーダル -->
 <div id="kanjiModal" class="modal">
   <div class="modal-content">
@@ -361,6 +308,5 @@ window.addEventListener("DOMContentLoaded", () => {
 </div>
 
 </div>
-
 </body>
 </html>
